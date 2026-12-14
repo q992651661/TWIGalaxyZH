@@ -1,4 +1,6 @@
 TWIGalaxyZH.dylib
 TWZHTable.m
 resources/zh-Hans.json
+frida/twigalaxy-zh.js
 dist/
+*.zip
