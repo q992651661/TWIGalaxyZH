@@ -42,9 +42,19 @@ deb 结构是 rootless（`/var/jb`），与 TWiGalaxy 1.14 官方 deb 一致。
 
 装好后直接开 X → TWiGalaxy 面板即为中文。想还原：删掉这两个文件并 respring。
 
+## 30 秒先看效果（Frida，无需编译）
+
+已经越狱、装好 frida-server 的话，不用等打包：
+
+```bash
+frida -U -f com.atebits.Tweetie2 -l frida/twigalaxy-zh.js --no-pause
+```
+
+打开 X → TWiGalaxy，面板当场变中文（进程重启即失效，只用于预览）。词表与 deb 版同源。
+
 ## 构建
 
-**手机上零工具（推荐）：** 本仓库已带 GitHub Actions。Fork 或直接在本仓库 Actions 里跑 `build-deb`，它会自动生成词表并编译，跑完在 Artifacts 里下 `TWIGalaxyZH-deb`（含 deb 与 dylib）。
+**手机上零工具（推荐）：** 工作流在 `ci/build-deb.yml`。在仓库网页版新建 `.github/workflows/build.yml` 并把该文件内容粘进去（或用有 `workflow` 权限的 token `git push`），之后 Actions 会自动生成词表、编译、打包，跑完在 Artifacts 里下 `TWIGalaxyZH-deb`（含 deb 与 dylib）。
 
 **Mac 上：** `./build.sh`（需要 Xcode 命令行工具），产物在 `dist/`。
 
