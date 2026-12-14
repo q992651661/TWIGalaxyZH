@@ -1,0 +1,38 @@
+# 复制此文件到 .github/workflows/build.yml 即可启用自动构建
+# （GitHub 网页版：Add file → Create new file → 路径填 .github/workflows/build.yml → 粘贴本文件内容）
+name: build-deb
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate translation table
+        run: python3 tools/mk_table.py
+
+      - name: Compile dylib
+        run: |
+          set -e
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos clang \
+            -arch arm64 -arch arm64e -miphoneos-version-min=15.0 \
+            -isysroot "$SDK" -fobjc-arc -O2 -dynamiclib \
+            -framework Foundation -framework UIKit \
+            -Wl,-install_name,@rpath/TWIGalaxyZH.dylib \
+            -o TWIGalaxyZH.dylib TWIGalaxyZH.m TWZHTable.m
+          ls -l TWIGalaxyZH.dylib
+
+      - name: Package .deb
+        run: python3 tools/mkdeb.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TWIGalaxyZH-deb
+          path: |
+            dist/*.deb
+            TWIGalaxyZH.dylib
